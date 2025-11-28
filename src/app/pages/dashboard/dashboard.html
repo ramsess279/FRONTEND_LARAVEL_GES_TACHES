@@ -1,0 +1,111 @@
+<app-layout>
+  <div class="space-y-8">
+  <div>
+    <h1 class="text-2xl font-bold text-gray-100">Tableau de bord</h1>
+    <p class="mt-1 text-sm text-gray-300">
+      Aperçu de vos tâches et activités récentes
+    </p>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <div class="flex items-center">
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-300">Total</p>
+          <p class="text-2xl font-bold text-gray-100">{{ stats.total }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <div class="flex items-center">
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-300">À faire</p>
+          <p class="text-2xl font-bold text-gray-100">{{ stats.todo }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <div class="flex items-center">
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-300">En cours</p>
+          <p class="text-2xl font-bold text-gray-100">{{ stats.in_progress }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <div class="flex items-center">
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-300">Terminées</p>
+          <p class="text-2xl font-bold text-gray-100">{{ stats.done }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <div class="flex items-center">
+        <div class="ml-4">
+          <p class="text-sm font-medium text-gray-300">En retard</p>
+          <p class="text-2xl font-bold text-gray-100">{{ stats.overdue }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Graphiques (simplifiés pour l'instant) -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Placeholder pour le diagramme circulaire -->
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <h2 class="text-lg font-semibold text-gray-100 mb-4">Répartition des statuts</h2>
+      <div class="h-64 flex items-center justify-center text-gray-400">
+        Graphique en camembert (à implémenter avec une bibliothèque de graphiques)
+      </div>
+    </div>
+
+    <!-- Placeholder pour le diagramme en barres -->
+    <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+      <h2 class="text-lg font-semibold text-gray-100 mb-4">Tâches par catégorie</h2>
+      <div class="h-64 flex items-center justify-center text-gray-400">
+        Graphique en barres (à implémenter avec une bibliothèque de graphiques)
+      </div>
+    </div>
+  </div>
+
+  <!-- Tâches récentes -->
+  <div class="bg-gray-800/70 p-6 rounded-lg shadow-md border border-gray-700/50">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-lg font-semibold text-gray-100">Tâches récentes</h2>
+      <a
+        routerLink="/tasks"
+        class="text-sm font-medium text-green-400 hover:text-green-300"
+      >
+        Voir tout
+      </a>
+    </div>
+
+    <div *ngIf="recentTasks.length === 0" class="text-gray-400 text-center py-8">
+      Aucune tâche trouvée. Créez votre première tâche !
+    </div>
+
+    <div *ngIf="recentTasks.length > 0" class="space-y-4">
+      <div *ngFor="let task of recentTasks" class="flex items-center justify-between p-4 bg-gray-700/80 border border-gray-600/50 rounded-lg shadow-sm">
+        <div class="flex-1">
+          <h3 class="font-medium text-gray-100">{{ task.title }}</h3>
+          <p *ngIf="task.description" class="text-sm text-gray-300 mt-1">{{ task.description }}</p>
+          <div class="flex items-center space-x-4 mt-2">
+            <span class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ getStatusClass(task.status) }}">
+              {{ getStatusLabel(task.status) }}
+            </span>
+            <span *ngIf="task.priority" class="inline-flex px-2 py-1 text-xs font-medium rounded-full {{ getPriorityClass(task.priority) }}">
+              {{ getPriorityLabel(task.priority) }}
+            </span>
+          </div>
+        </div>
+        <div *ngIf="task.due_date" class="text-right">
+          <p class="text-sm text-gray-300">
+            Échéance: {{ formatDate(task.due_date) }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,200 @@
+<app-layout>
+  <div class="space-y-8">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Mes Tâches</h1>
+      <a routerLink="/tasks/new" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+        Nouvelle tâche
+      </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-6 shadow-lg">
+      <h2 class="text-xl font-semibold mb-4">Filtres</h2>
+      <form [formGroup]="filterForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Search -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Recherche</label>
+          <input
+            type="text"
+            formControlName="search"
+            placeholder="Titre ou description..."
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Statut</label>
+          <select
+            formControlName="status"
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option *ngFor="let option of statusOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Priority -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Priorité</label>
+          <select
+            formControlName="priority"
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option *ngFor="let option of priorityOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Category -->
+        <div>
+          <label class="block text-sm font-medium mb-2">Catégorie</label>
+          <select
+            formControlName="category_id"
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option value="">Toutes les catégories</option>
+            <option *ngFor="let category of categories" [value]="category.id">
+              {{ category.name }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Sort -->
+        <div class="md:col-span-2 lg:col-span-1">
+          <label class="block text-sm font-medium mb-2">Trier par</label>
+          <select
+            formControlName="sort_by"
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option *ngFor="let option of sortOptions" [value]="option.value">
+              {{ option.label }}
+            </option>
+          </select>
+        </div>
+
+        <!-- Sort Order -->
+        <div class="md:col-span-2 lg:col-span-1">
+          <label class="block text-sm font-medium mb-2">Ordre</label>
+          <select
+            formControlName="sort_order"
+            class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+            <option value="asc">Croissant</option>
+            <option value="desc">Décroissant</option>
+          </select>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+      <div *ngIf="loading" class="p-8 text-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+        <p class="mt-4 text-gray-400">Chargement des tâches...</p>
+      </div>
+
+      <div *ngIf="!loading && tasks.length === 0" class="p-8 text-center">
+        <p class="text-gray-400">Aucune tâche trouvée.</p>
+      </div>
+
+      <div *ngIf="!loading && tasks.length > 0" class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-700">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Titre</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Statut</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Priorité</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Catégorie</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Échéance</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-gray-800 divide-y divide-gray-700">
+            <tr *ngFor="let task of tasks" class="hover:bg-gray-700">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div>
+                    <div class="text-sm font-medium text-white">{{ task.title }}</div>
+                    <div class="text-sm text-gray-400 truncate max-w-xs">{{ task.description }}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ getStatusClass(task.status) }}">
+                  {{ getStatusLabel(task.status) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ getPriorityClass(task.priority) }}">
+                  {{ getPriorityLabel(task.priority) }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                {{ getCategoryName(task.category_id) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                <span [class.text-red-400]="isOverdue(task)">
+                  {{ task.due_date ? formatDate(task.due_date) : 'Aucune' }}
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex space-x-2">
+                  <button class="text-blue-400 hover:text-blue-300">Éditer</button>
+                  <button (click)="deleteTask(task)" class="text-red-400 hover:text-red-300">Supprimer</button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div *ngIf="!loading && totalPages > 1" class="bg-gray-700 px-4 py-3 flex items-center justify-between border-t border-gray-600">
+        <div class="flex-1 flex justify-between sm:hidden">
+          <button
+            [disabled]="currentPage === 1"
+            (click)="onPageChange(currentPage - 1)"
+            class="relative inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 disabled:opacity-50">
+            Précédent
+          </button>
+          <button
+            [disabled]="currentPage === totalPages"
+            (click)="onPageChange(currentPage + 1)"
+            class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-gray-300 bg-gray-800 hover:bg-gray-700 disabled:opacity-50">
+            Suivant
+          </button>
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+          <div>
+            <p class="text-sm text-gray-400">
+              Affichage de {{ (currentPage - 1) * 10 + 1 }} à {{ getMin(currentPage * 10, totalTasks) }} sur {{ totalTasks }} résultats
+            </p>
+          </div>
+          <div>
+            <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+              <button
+                [disabled]="currentPage === 1"
+                (click)="onPageChange(currentPage - 1)"
+                class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-600 bg-gray-800 text-sm font-medium text-gray-300 hover:bg-gray-700 disabled:opacity-50">
+                <span class="sr-only">Précédent</span>
+                ‹
+              </button>
+              <button
+                *ngFor="let page of getPages()"
+                (click)="onPageChange(page)"
+                [class.bg-blue-600]="page === currentPage"
+                [class.text-white]="page === currentPage"
+                class="relative inline-flex items-center px-4 py-2 border border-gray-600 bg-gray-800 text-sm font-medium text-gray-300 hover:bg-gray-700">
+                {{ page }}
+              </button>
+              <button
+                [disabled]="currentPage === totalPages"
+                (click)="onPageChange(currentPage + 1)"
+                class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-600 bg-gray-800 text-sm font-medium text-gray-300 hover:bg-gray-700 disabled:opacity-50">
+                <span class="sr-only">Suivant</span>
+                ›
+              </button>
+            </nav>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-layout>

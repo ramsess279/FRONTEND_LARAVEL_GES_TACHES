@@ -1,0 +1,117 @@
+<div class="min-h-screen bg-gray-900 text-white p-6">
+  <div class="max-w-6xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold">Gestion des Catégories</h1>
+      <button
+        (click)="openCreateForm()"
+        class="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+        Nouvelle catégorie
+      </button>
+    </div>
+
+    <!-- Success Message -->
+    <div *ngIf="successMessage" class="mb-6 p-4 bg-green-800/50 border border-green-600 rounded-lg">
+      {{ successMessage }}
+    </div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="mb-6 p-4 bg-red-800/50 border border-red-600 rounded-lg">
+      {{ errorMessage }}
+    </div>
+
+    <!-- Form Modal -->
+    <div *ngIf="showForm" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <div class="bg-gray-800 p-6 rounded-lg shadow-xl w-full max-w-md">
+        <h2 class="text-xl font-bold mb-4">
+          {{ editingCategory ? 'Modifier la catégorie' : 'Nouvelle catégorie' }}
+        </h2>
+
+        <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+          <div class="mb-4">
+            <label for="name" class="block text-sm font-medium mb-2">Nom de la catégorie *</label>
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              [class.border-red-500]="name?.invalid && name?.touched"
+              placeholder="Entrez le nom de la catégorie">
+
+            <div *ngIf="name?.invalid && name?.touched" class="mt-1 text-red-400 text-sm">
+              <div *ngIf="name?.errors?.['required']">Le nom est obligatoire</div>
+              <div *ngIf="name?.errors?.['minlength']">Le nom doit contenir au moins 2 caractères</div>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-4">
+            <button
+              type="button"
+              (click)="closeForm()"
+              class="px-4 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg transition-colors">
+              Annuler
+            </button>
+            <button
+              type="submit"
+              [disabled]="categoryForm.invalid"
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-600 disabled:cursor-not-allowed rounded-lg transition-colors">
+              {{ editingCategory ? 'Mettre à jour' : 'Créer' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Categories List -->
+    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden">
+      <div *ngIf="loading" class="p-8 text-center">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
+        <p class="mt-4 text-gray-400">Chargement des catégories...</p>
+      </div>
+
+      <div *ngIf="!loading && categories.length === 0" class="p-8 text-center">
+        <p class="text-gray-400">Aucune catégorie trouvée.</p>
+        <button
+          (click)="openCreateForm()"
+          class="mt-4 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors">
+          Créer la première catégorie
+        </button>
+      </div>
+
+      <div *ngIf="!loading && categories.length > 0" class="overflow-x-auto">
+        <table class="w-full">
+          <thead class="bg-gray-700">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Nom</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Créée le</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-300 uppercase tracking-wider">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="bg-gray-800 divide-y divide-gray-700">
+            <tr *ngFor="let category of categories" class="hover:bg-gray-700">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-white">{{ category.name }}</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+                {{ formatDate(category.created_at) }}
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                <div class="flex space-x-2">
+                  <button
+                    (click)="openEditForm(category)"
+                    class="text-blue-400 hover:text-blue-300">
+                    Modifier
+                  </button>
+                  <button
+                    (click)="deleteCategory(category)"
+                    class="text-red-400 hover:text-red-300">
+                    Supprimer
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>

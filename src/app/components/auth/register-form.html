@@ -1,0 +1,131 @@
+<div class="w-full min-h-screen flex bg-gray-900">
+  <!-- Image à gauche, 50% largeur, toute la hauteur -->
+  <div class="w-1/2 h-screen flex items-center justify-center bg-gray-900">
+    <img
+      src="/loginimage.jpg"
+      alt="Logo d'inscription"
+      class="object-cover w-full h-full"
+    />
+  </div>
+  <!-- Formulaire à droite, centré verticalement et horizontalement -->
+  <div class="w-1/2 h-screen flex items-center justify-center bg-gray-800 bg-opacity-90 backdrop-blur-lg">
+    <div class="w-full max-w-md space-y-8 p-8 rounded-2xl shadow-xl">
+      <h2 class="text-center text-3xl font-extrabold text-white drop-shadow-lg">Créer un compte</h2>
+      <p class="mt-2 text-center text-sm text-gray-200">
+        Ou
+        <a routerLink="/login" class="font-medium text-green-400 hover:text-green-300 underline">connectez-vous à votre compte existant</a>
+      </p>
+
+      <form class="space-y-6" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div *ngIf="error" class="bg-red-100 bg-opacity-80 border border-red-300 text-red-700 px-4 py-3 rounded-lg shadow-sm">
+          {{ error }}
+        </div>
+        <div *ngIf="success" class="bg-green-100 bg-opacity-80 border border-green-300 text-green-700 px-4 py-3 rounded-lg shadow-sm">
+          {{ success }}
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="name" class="sr-only">Nom complet</label>
+            <input
+              id="name"
+              type="text"
+              formControlName="name"
+              autocomplete="name"
+              class="appearance-none rounded-lg block w-full px-3 py-3 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+              placeholder="Nom complet"
+              [class.border-red-500]="name?.invalid && name?.touched"
+            />
+            <div *ngIf="name?.invalid && name?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="name?.errors?.['required']">Le nom complet est obligatoire</div>
+              <div *ngIf="name?.errors?.['minlength']">Le nom doit contenir au moins 2 caractères</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="email" class="sr-only">Adresse email</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              class="appearance-none rounded-lg block w-full px-3 py-3 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+              placeholder="Adresse email"
+              [class.border-red-500]="email?.invalid && email?.touched"
+            />
+            <div *ngIf="email?.invalid && email?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="email?.errors?.['required']">L'adresse email est obligatoire</div>
+              <div *ngIf="email?.errors?.['email']">Veuillez entrer une adresse email valide</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="sr-only">Mot de passe</label>
+            <div class="relative">
+              <input
+                id="password"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                class="appearance-none rounded-lg block w-full px-3 py-3 pr-20 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+                placeholder="Mot de passe"
+                [class.border-red-500]="password?.invalid && password?.touched"
+              />
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                <button
+                  type="button"
+                  (click)="togglePasswordVisibility()"
+                  class="text-gray-300 hover:text-white focus:outline-none"
+                >
+                  <span>{{ showPassword ? 'Masquer' : 'Afficher' }}</span>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="password?.invalid && password?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="password?.errors?.['required']">Le mot de passe est obligatoire</div>
+              <div *ngIf="password?.errors?.['minlength']">Le mot de passe doit contenir au moins 6 caractères</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="password_confirmation" class="sr-only">Confirmer le mot de passe</label>
+            <div class="relative">
+              <input
+                id="password_confirmation"
+                [type]="showConfirmPassword ? 'text' : 'password'"
+                formControlName="password_confirmation"
+                autocomplete="new-password"
+                class="appearance-none rounded-lg block w-full px-3 py-3 pr-20 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+                placeholder="Confirmer le mot de passe"
+                [class.border-red-500]="password_confirmation?.invalid && password_confirmation?.touched"
+              />
+              <div class="absolute inset-y-0 right-0 pr-3 flex items-center">
+                <button
+                  type="button"
+                  (click)="toggleConfirmPasswordVisibility()"
+                  class="text-gray-300 hover:text-white focus:outline-none"
+                >
+                  <span>{{ showConfirmPassword ? 'Masquer' : 'Afficher' }}</span>
+                </button>
+              </div>
+            </div>
+            <div *ngIf="password_confirmation?.invalid && password_confirmation?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="password_confirmation?.errors?.['required']">La confirmation du mot de passe est obligatoire</div>
+              <div *ngIf="password_confirmation?.errors?.['mismatch']">Les mots de passe ne correspondent pas</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            [disabled]="isLoading || registerForm.invalid"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-semibold text-white bg-green-400 hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-400 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ isLoading ? 'Inscription...' : "S'inscrire" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

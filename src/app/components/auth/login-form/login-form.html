@@ -1,0 +1,71 @@
+<div class="w-full min-h-screen flex bg-gray-900">
+  <!-- Image à gauche, 50% largeur, toute la hauteur -->
+  <div class="w-1/2 h-screen flex items-center justify-center bg-gray-900">
+    <img
+      src="/loginimage.jpg"
+      alt="Logo de connexion"
+      class="object-cover w-full h-full"
+    />
+  </div>
+  <!-- Formulaire à droite, centré verticalement et horizontalement -->
+  <div class="w-1/2 h-screen flex items-center justify-center bg-gray-800 bg-opacity-90 backdrop-blur-lg">
+    <div class="w-full max-w-md space-y-8 p-8 rounded-2xl shadow-xl">
+      <h2 class="text-center text-3xl font-extrabold text-white drop-shadow-lg">Connexion</h2>
+      <p class="mt-2 text-center text-sm text-gray-200">
+        Ou
+        <a routerLink="/register" class="font-medium text-green-400 hover:text-green-300 underline">créez un compte</a>
+      </p>
+
+      <form class="space-y-6" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div *ngIf="error" class="bg-red-100 bg-opacity-80 border border-red-300 text-red-700 px-4 py-3 rounded-lg shadow-sm">
+          {{ error }}
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="email" class="sr-only">Adresse email</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              class="appearance-none rounded-lg block w-full px-3 py-3 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+              placeholder="Adresse email"
+              [class.border-red-500]="email?.invalid && email?.touched"
+            />
+            <div *ngIf="email?.invalid && email?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="email?.errors?.['required']">L'adresse email est obligatoire</div>
+              <div *ngIf="email?.errors?.['email']">Veuillez entrer une adresse email valide</div>
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="sr-only">Mot de passe</label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              autocomplete="current-password"
+              class="appearance-none rounded-lg block w-full px-3 py-3 border border-gray-700 placeholder-gray-400 text-gray-100 bg-gray-800 focus:outline-none focus:ring-2 focus:ring-primary-400 focus:border-primary-400 sm:text-sm shadow-sm"
+              placeholder="Mot de passe"
+              [class.border-red-500]="password?.invalid && password?.touched"
+            />
+            <div *ngIf="password?.invalid && password?.touched" class="mt-1 text-sm text-red-500">
+              <div *ngIf="password?.errors?.['required']">Le mot de passe est obligatoire</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <button
+            type="submit"
+            [disabled]="isLoading || loginForm.invalid"
+            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-lg text-sm font-semibold text-white bg-green-400 hover:bg-green-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-400 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {{ isLoading ? 'Connexion...' : "Se connecter" }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
